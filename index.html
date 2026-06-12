@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Dot Frenzy</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#111;
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+#ui{
+    position:fixed;
+    top:10px;
+    left:10px;
+    font-size:30px;
+    font-weight:bold;
+    z-index:1000;
+}
+
+#timer{
+    position:fixed;
+    top:10px;
+    right:10px;
+    font-size:30px;
+    font-weight:bold;
+    z-index:1000;
+}
+
+.dot{
+    position:absolute;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+#gameOver{
+    display:none;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+}
+
+button{
+    padding:12px 24px;
+    font-size:20px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">Score: 0</div>
+<div id="timer">60</div>
+
+<div id="gameOver">
+    <h1>🏆 Time's Up!</h1>
+    <h2 id="finalScore"></h2>
+    <button onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+let score = 0;
+let timeLeft = 60;
+let gameRunning = true;
+
+const scoreDisplay = document.getElementById("ui");
+const timerDisplay = document.getElementById("timer");
+
+function spawnDot(){
+
+    if(!gameRunning) return;
+
+    const dot = document.createElement("div");
+    dot.classList.add("dot");
+
+    let type = Math.random();
+
+    let points, color, size;
+
+    if(type < 0.55){
+        color = "red";
+        points = 1;
+        size = 80;
+    }
+    else if(type < 0.80){
+        color = "dodgerblue";
+        points = 2;
+        size = 65;
+    }
+    else if(type < 0.95){
+        color = "gold";
+        points = 5;
+        size = 55;
+    }
+    else{
+        color = "black";
+        points = -3;
+        size = 90;
+        dot.style.border = "3px solid white";
+    }
+
+    dot.style.background = color;
+    dot.style.width = size + "px";
+    dot.style.height = size + "px";
+
+    dot.style.left =
+        Math.random() * (window.innerWidth - size) + "px";
+
+    dot.style.top =
+        Math.random() * (window.innerHeight - size) + "px";
+
+    dot.onclick = () => {
+
+        score += points;
+
+        if(score < 0) score = 0;
+
+        scoreDisplay.textContent = "Score: " + score;
+
+        dot.remove();
+    };
+
+    document.body.appendChild(dot);
+
+    setTimeout(() => {
+        if(dot.parentNode){
+            dot.remove();
+        }
+    }, 1800);
+}
+
+setInterval(() => {
+    if(gameRunning){
+        spawnDot();
+
+        if(Math.random() < 0.35){
+            spawnDot();
+        }
+    }
+}, 350);
+
+const countdown = setInterval(() => {
+
+    timeLeft--;
+    timerDisplay.textContent = timeLeft;
+
+    if(timeLeft <= 0){
+
+        gameRunning = false;
+
+        clearInterval(countdown);
+
+        document.querySelectorAll(".dot")
+            .forEach(d => d.remove());
+
+        document.getElementById("finalScore")
+            .textContent = "Final Score: " + score;
+
+        document.getElementById("gameOver")
+            .style.display = "block";
+    }
+
+},1000);
+</script>
+
+</body>
+</html>
